@@ -22,6 +22,7 @@
 | 技能 | 用途 | 来源 |
 | --- | --- | --- |
 | [agent-browser](coding-and-engineering/agent-browser/SKILL.md) | 通过 `agent-browser` CLI 自动操作浏览器；完整操作指南由 CLI 提供。 | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) |
+| [agents-profile](agent-and-meta/agents-profile/SKILL.md) | 汇总并跨工具同步全局 `AGENTS.md` / `LESSONS.md`（覆盖 AGY / Claude / Codex / OpenCode 及异步提炼 Hook）。 | 本仓库 |
 | [ai-working-principles](agent-and-meta/ai-working-principles/SKILL.md) | 跨主题 AI 做事准则：简洁回答、证据与时效核对、按需澄清、诊断日志和验证。 | 本仓库；[参考来源](agent-and-meta/ai-working-principles/references/SOURCES.md) |
 | [embedded-dev-workflow](coding-and-engineering/embedded-dev-workflow/SKILL.md) | 嵌入式 / BSP / 驱动与板端 bring-up 的 AI 辅助开发规范、事实落盘规范（`AGENTS.md`/`STATE.md`/`docs/hardware/`）与验证清单。 | 本仓库 |
 | [find-skills](agent-and-meta/find-skills/SKILL.md) | 搜索并推荐可安装的 agent skills。 | [vercel-labs/skills](https://github.com/vercel-labs/skills) |
@@ -35,12 +36,13 @@
 | [sort-out](coding-and-engineering/sort-out/SKILL.md) | 整理并持续维护项目文档。 | 本仓库 |
 | [task-distill](agent-and-meta/task-distill/SKILL.md) | 任务完成后复盘提炼可复用的方向指引、核心方法论、高信噪比锚点词条与开局 Prompt。 | 本仓库 |
 
-## 全部技能（43）
+## 全部技能（44）
 
 | 技能 | 说明 |
 | --- | --- |
 | [3d-animation-short-generator](video-and-image/3d-animation-short-generator/SKILL.md) | Create complete stylized 3D animated shorts from a story idea through an ordered production workflow coverin… |
 | [agent-browser](coding-and-engineering/agent-browser/SKILL.md) | Browser automation CLI for AI agents. |
+| [agents-profile](agent-and-meta/agents-profile/SKILL.md) | Distill cross-project global lessons, host environment updates, and reusable agent rules into `~/skills/agent-and-meta/agents-profile/`, or review pending candidates from INBOX. |
 | [ai-working-principles](agent-and-meta/ai-working-principles/SKILL.md) | Apply the user's cross-topic AI working principles for concise answers, reliable and current evidence, focus… |
 | [brand-promo-video-generator](video-and-image/brand-promo-video-generator/SKILL.md) | For marketers and creators producing promotional content for brands, products, websites, apps, shops, or per… |
 | [co-op-game-intro-generator](video-and-image/co-op-game-intro-generator/SKILL.md) | For users creating a two-player co-op game menu or opening animation. |

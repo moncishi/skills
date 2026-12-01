@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "properties": {
+    "lessons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "symptom": { "type": "string" },
+          "practice": { "type": "string" },
+          "confidence": { "type": "string", "enum": ["high", "medium", "low"] }
+        },
+        "required": ["title", "symptom", "practice", "confidence"]
+      }
+    },
+    "agents_md_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "section": { "type": "string" },
+          "proposal": { "type": "string" },
+          "reason": { "type": "string" },
+          "confidence": { "type": "string", "enum": ["high", "medium", "low"] }
+        },
+        "required": ["section", "proposal", "reason", "confidence"]
+      }
+    }
+  },
+  "required": ["lessons", "agents_md_candidates"]
+}
