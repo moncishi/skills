@@ -22,6 +22,11 @@ description: Use when Google Antigravity (`agy`, the user may call it "agr") or 
 2. **`AGY` 组选路优先级：尽量使用 `3x`（3倍消耗）节点，其次才是 `5x`（5倍消耗）节点，避免使用 `1x` 节点**。
    - `AGY` 组在 `config.yaml` 中使用 `filter: "住宅|家宽"` 并配合 `exclude-filter: "(^|[^0-9.])1[倍xX]"`，既保证住宅/家宽 ASN 质量，又排除 `1x` 节点。
    - 探测与切换脚本（`probe-and-fix.sh`、`scan-llm-agy.sh`）默认跳过 `1x` 与香港节点（香港出口必被拒），并按 **`3x` 优先 → `5x` 其次** 的顺序探测与选用。
+3. **Google 静态 / 大流量 / 非地域校验域名走 `1x`（`🚀 节点选择`），禁止占用 `AGY` 倍率流量**：
+   - 在 `config.yaml` 的 `rules` 中，必须把非校验/大流量 Google 域名显式放在 `AGY` 泛规则（`DOMAIN-SUFFIX,googleapis.com,AGY`）和 `GEOIP,CN,DIRECT` **之前**，直走 `🚀 节点选择`（既避免走 `3x`/`5x` 浪费流量，也防止部分 Google 域名解析到 CN IP 后被 `GEOIP,CN,DIRECT` 截走到直连触发拦截）：
+     - `DOMAIN`：`storage.googleapis.com`、`safebrowsing.googleapis.com`、`play.googleapis.com`
+     - `DOMAIN-SUFFIX`：`googleusercontent.com`（含 `lh3.googleusercontent.com`）、`gstatic.com`、`gvt1.com`、`gvt2.com`、`ggpht.com`、`googlesyndication.com`
+   - `AGY` 组只保留 Antigravity / AI 接口与登录鉴权域名（`daily-cloudcode-pa.googleapis.com`、`cloudcode-pa.googleapis.com`、`aicode.googleapis.com`、`generativelanguage.googleapis.com`、`antigravity.googleapis.com`、`antigravity.google`、`oauth2.googleapis.com`、`www.googleapis.com`、`accounts.google.com`、`myaccount.google.com`、`recaptcha.net` 等，以及作为兜底的 `googleapis.com`）。
 
 ## 环境事实（本机）
 
@@ -38,10 +43,10 @@ description: Use when Google Antigravity (`agy`, the user may call it "agr") or 
 
 | 分组 | 类型 | 承载流量 | 节点过滤策略 |
 | --- | --- | --- | --- |
-| `🚀 节点选择` | `select` | 默认兜底流量（`MATCH`） | 含 `♻️ 自动选择`、`🔯 故障转移`、`DIRECT` + `wjkc` 中 `1x` 节点（`filter: "(^|[^0-9.])1[倍xX]"`） |
+| `🚀 节点选择` | `select` | 默认兜底流量（`MATCH`）及 Google 静态/CDN/非校验域名 | 含 `♻️ 自动选择`、`🔯 故障转移`、`DIRECT` + `wjkc` 中 `1x` 节点（`filter: "(^|[^0-9.])1[倍xX]"`） |
 | `♻️ 自动选择` | `url-test` | 自动测速最低延迟线路 | 仅 `wjkc` 中 `1x` 节点（`filter: "(^|[^0-9.])1[倍xX]"`） |
 | `🔯 故障转移` | `fallback` | 自动故障切换线路 | 仅 `wjkc` 中 `1x` 节点（`filter: "(^|[^0-9.])1[倍xX]"`） |
-| `AGY` | `select` | Google / Antigravity 域名 | 仅 `wjkc` 住宅/家宽倍率节点，排除 `1x`；选用顺序 **优先 `3x`，其次 `5x`** |
+| `AGY` | `select` | Antigravity / AI / 登录鉴权等 Google 校验域名 | 仅 `wjkc` 住宅/家宽倍率节点，排除 `1x`；选用顺序 **优先 `3x`，其次 `5x`** |
 | `LLM_SCAN`、`LLM_SCAN_2`…`LLM_SCAN_8` | `select` | AGY 扫描临时分组 | 扫描脚本按 worker 临时创建，完成后清理；不是常规业务分流组 |
 
 当前 `wjkc` 订阅中的倍率节点分布（2026-11-25 核对）：
@@ -150,6 +155,7 @@ bash $S --verify        # 只做一次 agy 验证，不扫描
 ## 注意事项 / 易踩坑
 
 - **倍率红线**：`🚀 节点选择`、`♻️ 自动选择`、`🔯 故障转移` 绝不能放行 `3x`/`5x` 节点；只有 `AGY` 允许倍率节点，且 `AGY` 优先用 `3x`、其次 `5x`、避免 `1x`。
+- **分流顺序红线**：剥离到 `🚀 节点选择`（1x）的 Google 静态/大流量域名（`storage.googleapis.com`、`safebrowsing.googleapis.com`、`play.googleapis.com`、`googleusercontent.com`、`gstatic.com`、`gvt1.com`、`gvt2.com`、`ggpht.com`、`googlesyndication.com`）必须排在 `DOMAIN-SUFFIX,googleapis.com,AGY` 和 `GEOIP,CN,DIRECT` 之前；`oauth2.googleapis.com`、`daily-cloudcode-pa.googleapis.com`、`aicode.googleapis.com` 等鉴权/AI 域名保留在 `AGY`。
 - 所有对 9090 的 curl 都要 `--noproxy '*'`。
 - 节点名里的地区 ≠ 真实出口；以实际探测结果为准。
 - 不要把 `AGY` 组选中到香港/中国节点（国家本身不支持，必挂）。

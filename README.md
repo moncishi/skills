@@ -27,6 +27,7 @@
 | [embedded-dev-workflow](coding-and-engineering/embedded-dev-workflow/SKILL.md) | 嵌入式 / BSP / 驱动与板端 bring-up 的 AI 辅助开发规范、事实落盘规范（`AGENTS.md`/`STATE.md`/`docs/hardware/`）与验证清单。 | 本仓库 |
 | [find-skills](agent-and-meta/find-skills/SKILL.md) | 搜索并推荐可安装的 agent skills。 | [vercel-labs/skills](https://github.com/vercel-labs/skills) |
 | [humanizer](content-and-social/humanizer/SKILL.md) | 修改 AI 痕迹较重的文字，同时保留原意和作者语气。 | [blader/humanizer](https://github.com/blader/humanizer) |
+| [insights](agent-and-meta/insights/SKILL.md) | 分析本地 coding agent 会话历史（Claude Code / Codex / Gemini CLI / OpenCode / Antigravity），生成 HTML 使用洞察报告。 | [awesome-skills/insights](https://github.com/awesome-skills/insights) |
 | [karpathy-guidelines](coding-and-engineering/karpathy-guidelines/SKILL.md) | 编码和代码审查时减少过度设计、未经确认的假设和无关改动。 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) |
 | [leader](agent-and-meta/leader/SKILL.md) | 把一句话想法拆成带调研、边界和验收标准的 agent 任务书。 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) |
 | [ltx-2-5-prompter](video-and-image/ltx-2-5-prompter/SKILL.md) | 将视频创意整理为 LTX 2.5 单镜头、多镜头或剧本式生成提示词。 | [benjiyaya/LTX-2.5-Agent-Prompt-Skill](https://github.com/benjiyaya/LTX-2.5-Agent-Prompt-Skill) |
@@ -36,7 +37,7 @@
 | [sort-out](coding-and-engineering/sort-out/SKILL.md) | 整理并持续维护项目文档。 | 本仓库 |
 | [task-distill](agent-and-meta/task-distill/SKILL.md) | 任务完成后复盘提炼可复用的方向指引、核心方法论、高信噪比锚点词条与开局 Prompt。 | 本仓库 |
 
-## 全部技能（44）
+## 全部技能（45）
 
 | 技能 | 说明 |
 | --- | --- |
@@ -58,6 +59,7 @@
 | [handdrawn-live-video-generator](video-and-image/handdrawn-live-video-generator/SKILL.md) | For creators making surreal short videos that blend rough glowing hand-drawn animation with live-action spac… |
 | [hashtag-optimization](content-and-social/hashtag-optimization/SKILL.md) | Use when optimizing hashtags and topic tags on Xiaohongshu posts to increase discoverability, improving sear… |
 | [humanizer](content-and-social/humanizer/SKILL.md) | Rewrite AI-sounding text so it reads like the writer without changing what it says. |
+| [insights](agent-and-meta/insights/SKILL.md) | 分析本地 coding agent 会话历史（Claude Code / Codex / Gemini CLI / OpenCode / Antigravity），生成 HTML 使用洞察报告。 |
 | [karpathy-guidelines](coding-and-engineering/karpathy-guidelines/SKILL.md) | Behavioral guidelines to reduce common LLM coding mistakes. |
 | [leader](agent-and-meta/leader/SKILL.md) | 把一句话的想法拆成 AI agent 能独立跑完的目标任务书。 |
 | [liaozhai-2d-animation-short-generator](video-and-image/liaozhai-2d-animation-short-generator/SKILL.md) | Plan and produce Liaozhai-inspired Chinese 2D animated shorts with dialogue-first timing, uncanny held beats… |
@@ -105,3 +107,7 @@ npx skills add https://github.com/moncishi/skills --skill humanizer
 npm i -g agent-browser
 agent-browser install
 ```
+
+## Weekly 记录
+
+每周 Agent 使用洞察报告归档见 [weekly/](weekly/README.md)。
