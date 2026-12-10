@@ -447,7 +447,7 @@ def _pack_collected_files(
                 "SELECT category, session_id FROM files WHERE rel_path=?", (p,)
             ).fetchone()
             conn.execute("DELETE FROM files WHERE rel_path=?", (p,))
-            if row and row["session_id"] and row["category"] in ("session", "archived_session", "brain"):
+            if row and row["session_id"] and row["category"] in ("session", "archived_session", "brain", "transcript"):
                 sid = row["session_id"]
                 conn.execute("DELETE FROM messages WHERE session_id=?", (sid,))
                 conn.execute("DELETE FROM sessions WHERE session_id=?", (sid,))
@@ -490,11 +490,19 @@ def collect_claude_files(root: Path, no_memory: bool) -> list[CollectedFile]:
                 items.append(CollectedFile(rel, p, "subagent", sub))
             else:
                 items.append(CollectedFile(rel, p, "metadata", None))
+
+    transcripts_dir = root / "transcripts"
+    if transcripts_dir.is_dir():
+        for p in sorted(transcripts_dir.rglob("*")):
+            if not p.is_file():
+                continue
+            rel = p.relative_to(root).as_posix()
+            items.append(CollectedFile(rel, p, "transcript", p.stem if p.suffix == ".jsonl" else None))
     return items
 
 
 def parse_claude_session(item: CollectedFile, raw: bytes):
-    if item.category != "session":
+    if item.category not in ("session", "transcript"):
         return None
     session_id = item.session_id or item.abs_path.stem
     cwd: str | None = None
@@ -537,7 +545,66 @@ def parse_claude_session(item: CollectedFile, raw: bytes):
                 msgs.append((seq, rtype, ts if isinstance(ts, str) else None, text))
                 seq += 1
 
-    return (session_id, cwd, title, created_at, updated_at, msgs, None)
+    extra = {"source": "transcripts"} if item.category == "transcript" else None
+    return (session_id, cwd, title, created_at, updated_at, msgs, extra)
+
+
+def _index_claude_history_fallback(conn: sqlite3.Connection, history_bytes: bytes, no_fts: bool) -> int:
+    """Index purged sessions from history.jsonl that lack a full transcript in sessions."""
+    by_session: dict[str, list[dict[str, Any]]] = {}
+    for line in history_bytes.decode("utf-8", errors="replace").splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        try:
+            obj = json.loads(s)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        sid = obj.get("sessionId")
+        display = obj.get("display")
+        if not isinstance(sid, str) or not sid or not isinstance(display, str) or not display.strip():
+            continue
+        by_session.setdefault(sid, []).append(obj)
+
+    full_sessions = {
+        r[0] for r in conn.execute("SELECT session_id FROM sessions WHERE rel_path != 'history.jsonl'")
+    }
+    indexed = 0
+    for sid, entries in by_session.items():
+        if sid in full_sessions:
+            continue
+        entries.sort(key=lambda e: e.get("timestamp") or 0)
+        cwd = next((e["project"] for e in entries if isinstance(e.get("project"), str) and e["project"]), None)
+        title = _make_title(entries[0]["display"])
+        msgs: list[tuple[int, str, str | None, str]] = []
+        created_at: str | None = None
+        updated_at: str | None = None
+        for seq, e in enumerate(entries):
+            ts_ms = e.get("timestamp")
+            iso_ts: str | None = None
+            if isinstance(ts_ms, (int, float)) and ts_ms > 0:
+                iso_ts = datetime.fromtimestamp(ts_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                if created_at is None:
+                    created_at = iso_ts
+                updated_at = iso_ts
+            msgs.append((seq, "user", iso_ts, e["display"]))
+
+        upsert_session_and_messages(
+            conn,
+            sid,
+            "history.jsonl",
+            cwd,
+            title,
+            created_at,
+            updated_at,
+            msgs,
+            {"source": "history.jsonl"},
+            no_fts,
+        )
+        indexed += 1
+    return indexed
 
 
 def pack_claude(root: Path, db_path: Path, full: bool, prune: bool, no_fts: bool, no_memory: bool) -> PackStats:
@@ -545,7 +612,16 @@ def pack_claude(root: Path, db_path: Path, full: bool, prune: bool, no_fts: bool
     conn = open_archive_db(db_path, "claude")
     try:
         items = collect_claude_files(root, no_memory=no_memory)
-        _pack_collected_files(conn, items, parse_claude_session, full, prune, no_fts, stats)
+        read_cache = _pack_collected_files(conn, items, parse_claude_session, full, prune, no_fts, stats)
+
+        hist_bytes = read_cache.get("history.jsonl")
+        if hist_bytes is None:
+            row = conn.execute("SELECT content FROM files WHERE rel_path='history.jsonl'").fetchone()
+            if row:
+                hist_bytes = zlib.decompress(row["content"])
+        if hist_bytes is not None:
+            stats.sessions_indexed += _index_claude_history_fallback(conn, hist_bytes, no_fts)
+
         set_meta(conn, "claude", root)
     finally:
         finalize_archive_db(conn)

@@ -233,6 +233,103 @@ class TestSessionSync(unittest.TestCase):
         self.assertIn("agy", out)
         self.assertIn("conv-abc", out)
 
+    def test_claude_transcripts_and_history_fallback(self) -> None:
+        src = self.root / "src_claude_hist"
+        db_dir = self.root / "dbs_hist"
+        proj_dir = src / "projects" / "-home-user-app"
+        proj_dir.mkdir(parents=True)
+        (src / "transcripts").mkdir(parents=True)
+
+        # Full session in projects/
+        (proj_dir / "sess-1.jsonl").write_text(
+            json.dumps(
+                {
+                    "type": "user",
+                    "sessionId": "sess-1",
+                    "cwd": "/home/user/app",
+                    "timestamp": "2026-11-25T00:00:00Z",
+                    "message": {"content": "active project prompt"},
+                }
+            )
+            + "\n"
+        )
+        # Transcript in transcripts/
+        (src / "transcripts" / "ses_abc.jsonl").write_text(
+            "\n".join(
+                [
+                    json.dumps(
+                        {
+                            "type": "user",
+                            "timestamp": "2026-08-14T03:30:12.992Z",
+                            "content": "legacy transcript token alpha",
+                        }
+                    ),
+                    json.dumps({"type": "tool_use", "timestamp": "2026-08-14T03:30:13Z", "tool_name": "Read"}),
+                ]
+            )
+            + "\n"
+        )
+        # history.jsonl contains both sess-1 (should not overwrite) and sess-purged (should fallback-index)
+        (src / "history.jsonl").write_text(
+            "\n".join(
+                [
+                    json.dumps(
+                        {
+                            "display": "active project prompt",
+                            "timestamp": 1795564800000,
+                            "project": "/home/user/app",
+                            "sessionId": "sess-1",
+                        }
+                    ),
+                    json.dumps(
+                        {
+                            "display": "purged old prompt beta",
+                            "timestamp": 1779414360000,
+                            "project": "/home/user/legacy",
+                            "sessionId": "sess-purged",
+                        }
+                    ),
+                ]
+            )
+            + "\n"
+        )
+
+        st = ss.pack_claude(src, db_dir / "claude.db", full=False, prune=False, no_fts=False, no_memory=False)
+        self.assertGreaterEqual(st.added, 3)
+        self._assert_single_file_db(db_dir / "claude.db")
+
+        con = sqlite3.connect(str(db_dir / "claude.db"))
+        con.row_factory = sqlite3.Row
+        try:
+            f_row = con.execute(
+                "SELECT category FROM files WHERE rel_path='transcripts/ses_abc.jsonl'"
+            ).fetchone()
+            self.assertEqual(f_row["category"], "transcript")
+
+            s1 = con.execute("SELECT rel_path FROM sessions WHERE session_id='sess-1'").fetchone()
+            self.assertEqual(s1["rel_path"], "projects/-home-user-app/sess-1.jsonl")
+
+            s_purged = con.execute("SELECT rel_path, cwd, title FROM sessions WHERE session_id='sess-purged'").fetchone()
+            self.assertEqual(s_purged["rel_path"], "history.jsonl")
+            self.assertEqual(s_purged["cwd"], "/home/user/legacy")
+            self.assertEqual(s_purged["title"], "purged old prompt beta")
+        finally:
+            con.close()
+
+        # Verify unpack restores transcripts/ses_abc.jsonl
+        dst = self.root / "dst_claude_hist"
+        ss.unpack_claude(db_dir / "claude.db", dst, [], conflict="newer", dry_run=False)
+        self.assertTrue((dst / "transcripts" / "ses_abc.jsonl").exists())
+
+        # Verify FTS5 search hits both transcript and purged history fallback
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            ss.cmd_search("alpha", "claude", db_dir, 10)
+            ss.cmd_search("beta", "claude", db_dir, 10)
+        out = buf.getvalue()
+        self.assertIn("ses_abc", out)
+        self.assertIn("sess-purged", out)
+
 
 if __name__ == "__main__":
     unittest.main()
