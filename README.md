@@ -34,10 +34,11 @@
 | [openviking-memory](agent-and-meta/openviking-memory/SKILL.md) | 检索、读取和管理 OpenViking 中的记忆与资源，并判断何时写入。 | [volcengine/OpenViking](https://github.com/volcengine/OpenViking) |
 | [openviking-skills](agent-and-meta/openviking-skills/SKILL.md) | 管理 OpenViking 中的技能，包括查找、安装、更新、迁移和校验。 | [volcengine/OpenViking](https://github.com/volcengine/OpenViking) |
 | [sc-clsemi-flow](coding-and-engineering/sc-clsemi-flow/SKILL.md) | Clsemi/OpenWrt 板端开发、编译、刷机和验证流程。 | 本仓库 |
+| [session-sync](agent-and-meta/session-sync/SKILL.md) | 将 Claude Code / Codex / Antigravity (`agy`) 会话分别增量打包为独立单文件 SQLite，支持跨机还原、`--map-cwd` 路径重映射与 FTS5 搜索。 | 本仓库 |
 | [sort-out](coding-and-engineering/sort-out/SKILL.md) | 整理并持续维护项目文档。 | 本仓库 |
 | [task-distill](agent-and-meta/task-distill/SKILL.md) | 任务完成后复盘提炼可复用的方向指引、核心方法论、高信噪比锚点词条与开局 Prompt。 | 本仓库 |
 
-## 全部技能（45）
+## 全部技能（46）
 
 | 技能 | 说明 |
 | --- | --- |
@@ -77,6 +78,7 @@
 | [sc-clsemi-flow](coding-and-engineering/sc-clsemi-flow/SKILL.md) | clsemi（Clourney Semi，WA7220-G / WA7230-G，CS8862A，OpenWrt）板端自动化开发流程。 |
 | [seeding-content-creation](content-and-social/seeding-content-creation/SKILL.md) | Use when creating product recommendation content on Xiaohongshu, writing posts that naturally lead to purcha… |
 | [seeding-copywriting](content-and-social/seeding-copywriting/SKILL.md) | Use when writing product recommendation content (种草文案) for Xiaohongshu, creating authentic product reviews,… |
+| [session-sync](agent-and-meta/session-sync/SKILL.md) | 将 Claude Code、Codex、Antigravity (`agy`) 会话分别打包为独立单文件 SQLite（`claude.db`/`codex.db`/`agy.db`），支持跨机迁移、路径重映射与 FTS5 检索。 |
 | [skill-creator](agent-and-meta/skill-creator/SKILL.md) | Create new skills, edit existing skills, and iterate wording. |
 | [sort-out](coding-and-engineering/sort-out/SKILL.md) | 整理并持续维护项目文档（sort out / tidy up / 文档整理 / 文档梳理 / 把文档更新到最新 / 文档过期了）。 |
 | [story-skill](content-and-social/story-skill/SKILL.md) | 基于罗伯特·麦基《故事：材质、结构、风格和银幕剧作的原理》的银幕剧作方法论。Use when analyzing, designing, structuring, or rewriting any narrative… |
